@@ -1,0 +1,11 @@
+<!-- 组合小车底盘与摄像头 -->
+<robot name="diff_drive_robot" xmlns:xacro="http://wiki.ros.org/xacro">
+    <xacro:include filename="inertial_matrix.xacro" />
+    <xacro:include filename="car_base.xacro" />
+    <xacro:include filename="car_camera.xacro" />
+    <xacro:include filename="car_laser.xacro" />
+    <xacro:include filename="move.xacro" />
+    <xacro:include filename="laser.xacro" />
+    <xacro:include filename="camera.xacro" />
+    <xacro:include filename="kinect.xacro" />
+</robot>

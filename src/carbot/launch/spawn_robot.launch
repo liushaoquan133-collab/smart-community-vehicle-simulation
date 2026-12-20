@@ -1,0 +1,56 @@
+<launch>
+  <!-- 加载URDF模型参数 -->
+  <param name="robot_description" command="$(find xacro)/xacro $(find carbot)/xacro/diff_drive_robot.xacro" />
+  
+  <!-- 启动Gazebo：软渲染 -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <env name="LIBGL_ALWAYS_SOFTWARE" value="1"/>
+    <env name="GALLIUM_DRIVER" value="llvmpipe"/>
+    <env name="MESA_LOADER_DRIVER_OVERRIDE" value="llvmpipe"/>
+    <env name="QT_X11_NO_MITSHM" value="1"/>
+    <env name="LIBGL_DRI3_DISABLE" value="1"/>
+    <arg name="world_name" value="$(find carbot)/worlds/ground.world"/>
+    <arg name="paused" value="false"/>
+    <arg name="use_sim_time" value="true"/>
+    <arg name="gui" value="true"/>
+    <arg name="headless" value="false"/>
+    <arg name="debug" value="false"/>
+  </include>
+
+  <!-- 延时3秒生成小车，等待Gazebo完全启动 -->
+  <node name="spawn_urdf" pkg="gazebo_ros" type="spawn_model" 
+        args="-urdf -param robot_description -model diff_drive_robot -x 0 -y 0 -z 0.1" 
+        launch-prefix="bash -c 'sleep 3; $0 $@'"
+        output="screen" />
+
+ <!-- 加载地图，注意要坐标转换，使用slam则不需要 -->
+  <include file="$(find carbot)/launch/map_load.launch" />
+  <node pkg="tf2_ros" type="static_transform_publisher" name="map_to_odom" args="0 0 0 0 0 0 map odom" />
+
+  <!-- <include file="$(find carbot)/launch/slam_gmapping.launch" /> -->
+
+  <!-- 启动AMCL节点 -->
+  <include file="$(find carbot)/launch/amcl.launch" />
+
+  <!-- 运行move_base节点 -->
+  <include file="$(find carbot)/launch/path.launch" />
+
+  <!-- 加载RViz配置文件 -->
+  <rosparam file="$(find carbot)/configs/control.yaml" command="load" />
+    <param name="sim" value="true" />
+
+  <!-- 启动关节状态发布器 -->
+  <node name="joint_state_publisher_gui" pkg="joint_state_publisher_gui" type="joint_state_publisher_gui" />
+
+  <!-- 启动机器人状态发布器 -->
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" output="screen" />
+
+  <!-- 启动rviz -->
+  <node name="rviz" pkg="rviz" type="rviz" args="-d $(find carbot)/configs/diff_drive_rboot.rviz">
+    <env name="LIBGL_ALWAYS_SOFTWARE" value="1"/>
+    <env name="GALLIUM_DRIVER" value="llvmpipe"/>
+    <env name="MESA_LOADER_DRIVER_OVERRIDE" value="llvmpipe"/>
+    <env name="QT_X11_NO_MITSHM" value="1"/>
+    <env name="LIBGL_DRI3_DISABLE" value="1"/>
+  </node>
+</launch>

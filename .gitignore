@@ -1,0 +1,7 @@
+/build/
+/devel/
+/install/
+__pycache__/
+*.pyc
+*.log
+*Zone.Identifier*

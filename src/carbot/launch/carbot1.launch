@@ -1,0 +1,7 @@
+<launch>
+    <node name="main_node" pkg="carbot" type="main_node" output="screen"/>
+    <node name="navigation_node" pkg="carbot" type="navigation_node" output="screen"/>
+    <node name="camera_catch_node" pkg="carbot" type="camera_catch_node" output="screen"/>
+    <node name="multi_area_processor" pkg="carbot" type="ro.py" output="screen" />
+    <node name="license_plate_recognizer" pkg="carbot" type="cp.py" output="screen" />
+</launch>
